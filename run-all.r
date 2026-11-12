@@ -138,3 +138,17 @@ render("compare.rmd", output_format = "all", output_dir = "docs")
 packages <- c("rmarkdown", "knitr")
 lapply(packages, require, character.only=T)
 render("habits.rmd", output_format = "all", output_dir = "docs")
+
+
+## exploration of ordering issue
+
+## inital script looking at the order issue
+## in: 
+## out: 
+source("order-check.r", echo=T, max.deparse.length = 500)
+
+## script attempting to solve the ordering issue
+## in: 
+## out: 
+source("order-solve.r", echo=T, max.deparse.length = 500)
+
