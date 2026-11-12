@@ -136,6 +136,7 @@ render("compare.rmd", output_format = "all", output_dir = "docs")
 
 # test making an ioslides presentation
 packages <- c("rmarkdown", "knitr")
+
 lapply(packages, require, character.only=T)
 render("habits.rmd", output_format = "all", output_dir = "docs")
 
@@ -152,3 +153,7 @@ source("order-check.r", echo=T, max.deparse.length = 500)
 ## out: 
 source("order-solve.r", echo=T, max.deparse.length = 500)
 
+# make a report on the frequncy of key vars from records v arrays
+packages <- c("rmarkdown", "knitr")
+lapply(packages, require, character.only=T)
+render("order-freq.rmd", output_format = "all", output_dir = "docs")

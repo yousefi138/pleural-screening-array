@@ -1,0 +1,87 @@
+---
+title: "Pleural cfDNA Screening Array"
+subtitle: "Compare frequency of clinical and array derived covariates"
+date: "`r format(Sys.time(), '%d %B %Y')`"
+author: Paul Yousefi
+output:
+  html_document:
+    css: docs/style.css
+    toc: true
+    highlight: tango
+---
+
+```{r setoptions, eval = TRUE, echo = FALSE}
+knitr::opts_chunk$set(
+comment = ">",
+error = FALSE,
+tidy = FALSE,
+echo = FALSE, 
+warning = FALSE, 
+message = FALSE,
+cache=FALSE)
+```
+
+```{r call_source, echo = F}
+path <- "."
+sourcecode <- grep("order-freq.r$", 
+	list.files(path), value = T)
+read_chunk(file.path(path, sourcecode))
+```
+
+```{r globals, results = 'hide', echo = F}
+```
+
+```{r load.pheno, echo = F}
+```
+
+# Background 
+
+Identified sex sample miss-matches in data clearning
+
+# Purpose
+
+The purpose of this analysis report is to compare the frequency of women v men and smokers in 
+the clinical records to that observed in the Illumina array data.
+
+# Results
+## Frequency from clinical phenotype records
+### Univariate
+
+```{r pheno.univariate}
+```
+### Cross-tabulated 
+
+```{r pheno.cross.tab}
+```
+
+## Frequency from Illumina array data
+```{r load.qc.objects}
+```
+```{r slide}
+```
+
+
+### Univariate
+
+Selecting an threshold of DNAm at cg05575921 for differentiating between
+current smokers vs non-smokers.
+
+```{r ahrr.dist}
+```
+
+Visual inspection of the above histogram suggested that the bin just above 0.5 was 
+a reasonable threshold, so definition of current smoker:
+
+- smoke_current = 1 if `cg05575921 < 0.55`
+
+```{r smoke.var}
+```
+
+```{r slide.univariate}
+```
+### Cross-tabulated 
+
+```{r slide.cross.tab}
+```
+
+
