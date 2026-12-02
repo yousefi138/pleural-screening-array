@@ -157,3 +157,13 @@ source("order-solve.r", echo=T, max.deparse.length = 500)
 packages <- c("rmarkdown", "knitr")
 lapply(packages, require, character.only=T)
 render("order-freq.rmd", output_format = "all", output_dir = "docs")
+
+## script getting a list/count of the number of errors in the original ordering
+## for karen ho
+## in: eval.ret("qc.objects"), 
+##		"pleural-screening-samplesheet.csv",
+##		20251119-pleural-array-locations-with-ages.csv - just to get PID-sex
+## out: ucl-order-sex-mismatch-errors.csveval.ret("qc.objects"), 
+source("order-confirm.r", echo=T, max.deparse.length = 500)
+
+
