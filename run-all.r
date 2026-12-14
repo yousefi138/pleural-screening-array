@@ -166,6 +166,13 @@ render("order-freq.rmd", output_format = "all", output_dir = "docs")
 ## out: ucl-order-sex-mismatch-errors.csveval.ret("qc.objects"), 
 source("order-confirm.r", echo=T, max.deparse.length = 500)
 
+## script for creating the DNAm quantification data
+## in: 
+##	- quant information: "Manifest Methylation_Array_UCL.xlsx")
+## 	- samplesheet for matching pid-> sentrix "pleural-screening-samplesheet.csv"
+## out: eval.ret("quant")
+source("dna-quant.r", echo=T, max.deparse.length = 500)
+
 
 # test making an ioslides presentation
 packages <- c("rmarkdown", "knitr")
