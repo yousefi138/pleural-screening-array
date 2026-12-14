@@ -32,6 +32,51 @@ read_chunk(file.path(path, sourcecode))
 ```{r load.data, echo = F}
 ```
 
+# Sex discrimination by DNA quantity
+
+## Difference in XY signal by DNA quantity
+
+Distribution of the difference in XY signal by those have expected DNAm quantity (50ng) and those below.
+
+```{r sex.quantity}
+```
+
+## Sex called in GOOD DNA quantity samples
+
+```{r meffil.sex}
+```
+```{r}
+sex.plots$expected_ng_1
+```
+
+## Sex called in POOR DNA quantity samples
+
+```{r}
+sex.plots$expected_ng_0
+```
+
+
+## Difference in XY signal by declared sex
+
+Distribution of the difference in XY signal for those reported to be men vs. women
+
+```{r sex.declared}
+```
+
+# QC Results
+
+## CpG sites passing QC
+
+![](images/detection.png){width=50% height=50%}
+
+[pleural-screening.qc-report.clean.html](https://yousefi138.github.io/pleural-screening-array/pleural-screening.qc-report.clean.html) 
+[dnam-release-prep.html](https://yousefi138.github.io/pleural-screening-array/dnam-release-prep.html#cpg-filtering)
+
+## Sex chromosome sites passing QC
+
+```{r sex}
+```
+
 # EWAS Results
 
 ## Count of significant EWAS hits
