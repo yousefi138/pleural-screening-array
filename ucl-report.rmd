@@ -1,0 +1,63 @@
+---
+title: "UCL MSA data Report"
+date: "`r format(Sys.time(), '%d %B %Y')`"
+author: Paul Yousefi
+output:
+  ioslides_presentation:
+    widescreen: true
+    smaller: true
+---
+
+```{r setoptions, eval = TRUE, echo = FALSE}
+knitr::opts_chunk$set(
+comment = ">",
+error = FALSE,
+tidy = FALSE,
+echo = FALSE, 
+warning = FALSE, 
+message = FALSE,
+cache=FALSE)
+```
+
+```{r call_source, echo = F}
+path <- "."
+sourcecode <- grep("ucl-report.r$", 
+	list.files(path), value = T)
+read_chunk(file.path(path, sourcecode))
+```
+
+```{r globals, results = 'hide', echo = F}
+```
+
+```{r load.data, echo = F}
+```
+
+# EWAS Results
+
+## Count of significant EWAS hits
+
+Number of significant EWAS hits for reported and DNAm-derived variables
+
+```{r hits}
+```
+
+## Volcano plots: smoking
+
+```{r volcano, results=F}
+```
+```{r smoke}
+```
+
+## Volcano plots: age
+
+```{r age1}
+```
+
+## Volcano plots: age
+
+```{r age2}
+```
+
+
+
+

@@ -167,3 +167,8 @@ render("order-freq.rmd", output_format = "all", output_dir = "docs")
 source("order-confirm.r", echo=T, max.deparse.length = 500)
 
 
+# test making an ioslides presentation
+packages <- c("rmarkdown", "knitr")
+
+lapply(packages, require, character.only=T)
+render("ucl-report.rmd", output_format = "all", output_dir = "docs")
