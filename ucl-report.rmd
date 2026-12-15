@@ -99,7 +99,7 @@ Report on full proceedure
 
 # Sex discrimination by DNA quantity
 
-## Sex specific signal does not vary by DNA quantify
+## Sex specific signal does not vary by DNA quantity
 
 Distribution of the difference in XY signal by those samples with expected DNAm quantity (50ng) and those below expected DNAm quantity
 
