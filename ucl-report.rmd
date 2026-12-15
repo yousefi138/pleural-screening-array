@@ -126,7 +126,7 @@ sex.plots$expected_ng_0
 ```
 
 
-## Observed XY signal is not compatible with recorded sex
+## Observed XY signal is not explained by recorded sex
 
 - Distribution of the difference in XY signal for those reported reported to be men vs. women
 
