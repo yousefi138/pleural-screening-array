@@ -43,17 +43,72 @@ read_chunk(file.path(path, sourcecode))
 
 ## DNA quantity
 
+```{r dna.ng}
+```
+
+- DNA quantity by Qubit 
+- Samples with 50ng of supplied DNA were said to have provided the "expected" ng of DNA
+	- Samples with < 50ng of DNA did not provide the expected amount
+
+# QC
+
+## Samples and CpG Sites
+
+Samples:
+
+- N = `r nrow(pheno)` samples passed qc (out of N = `r nrow(qc.summary$sample.detectionp.summary$tab)`)
+
+CpG Sites: 
+
+- Of the N = `r nrow(qc.summary$cpg.detectionp.summary$tab)` on the MSA, `r sum(!qc.summary$cpg.detectionp.summary$tab$outliers)` passed QC 
+
+```{r cpgs}
+```
+
+## Sex chromosome sites passing QC
+
+- Substantial numbers of CpG sites were detectable on sex chromosomes
+
+```{r sex}
+```
+
+## qc reports
+
+Report on all samples
+- [pleural-screening.qc-report.html](https://yousefi138.github.io/pleural-screening-array/pleural-screening.qc-report.html) 
+
+Report after cleaning
+- [pleural-screening.qc-report.clean.html](https://yousefi138.github.io/pleural-screening-array/pleural-screening.qc-report.clean.html) 
+
+Report on full proceedure
+- [dnam-release-prep.html](https://yousefi138.github.io/pleural-screening-array/dnam-release-prep.html#cpg-filtering)
+
+## Sex calling
+
+- Sex calling in [`meffil`](https://github.com/perishky/meffil) is performed using difference between X and Y chromosme signal
+
+- Specifically, `xy.diff` is estimated as the difference between median log X signal (methylated + unmethylated) and median log y signal (methylated + unmethylated)
+
+
+## Sex missmatches
+
+- We observed `r sum(qc.summary$sex.summary$tab$sex.mismatch=="TRUE")` sex mismatches
+
+```{r full.meffil}
+```
 
 # Sex discrimination by DNA quantity
 
-## Difference in XY signal by DNA quantity
+## Sex specific signal does not vary by DNA quantify
 
-Distribution of the difference in XY signal by those have expected DNAm quantity (50ng) and those below.
+Distribution of the difference in XY signal by those samples with expected DNAm quantity (50ng) and those below expected DNAm quantity
 
 ```{r sex.quantity}
 ```
 
-## Sex called in GOOD DNA quantity samples
+## Sex missmatches don't vary by DNA quantity 
+
+- Sex calling in samples with expected DNA quantity
 
 ```{r meffil.sex}
 ```
@@ -61,39 +116,40 @@ Distribution of the difference in XY signal by those have expected DNAm quantity
 sex.plots$expected_ng_1
 ```
 
-## Sex called in POOR DNA quantity samples
+## Sex missmatches don't vary by DNA quantity 
+
+- Sex calling in samples with less than expected DNA quantity
+
 
 ```{r}
 sex.plots$expected_ng_0
 ```
 
 
-## Difference in XY signal by declared sex
+## Observed XY signal is not compatible with recorded sex
 
-Distribution of the difference in XY signal for those reported to be men vs. women
+- Distribution of the difference in XY signal for those reported reported to be men vs. women
 
 ```{r sex.declared}
 ```
 
-# QC Results
-
-## CpG sites passing QC
-
-![](images/detection.png){width=50% height=50%}
-
-[pleural-screening.qc-report.clean.html](https://yousefi138.github.io/pleural-screening-array/pleural-screening.qc-report.clean.html) 
-[dnam-release-prep.html](https://yousefi138.github.io/pleural-screening-array/dnam-release-prep.html#cpg-filtering)
-
-## Sex chromosome sites passing QC
-
-```{r sex}
-```
-
 # EWAS Results
+
+## EWAS results are compatible with substantial sample mismatch
+
+- Besides sex, the factors known to have the greatest impact on patterns of DNAm are age and smoking
+
+- Both are readily estimated from DNAm 
+	
+- Here we have applied the following DNAm-based age and smoking estimates:
+	- Two estimates of chronological age: `horvath` and `hannum`
+	- Top smoking responsive CpG site: `cg05575921` 
+
+**EWAS of these directly DNAm-estimated variables show substantial associations across the methylome, while recorded values of these variables do not**
 
 ## Count of significant EWAS hits
 
-Number of significant EWAS hits for reported and DNAm-derived variables
+Number of Bonferroni (p < 2.12e−07) significant EWAS hits for reported and DNAm-derived variables
 
 ```{r hits}
 ```

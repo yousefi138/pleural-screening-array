@@ -26,6 +26,57 @@ samplesheet |>
 	count(source_file, slide) |>
 	kable()
 
+## ----dna.ng -------------------------------------------------------------
+ggplot(quant, aes(x = dna_ng)) +
+	geom_histogram() +
+	labs(x = "DNA (ng)", y = "Count") +
+	theme_bw()
+
+## ----cpgs -------------------------------------------------------------
+qc.summary$cpg.detectionp.summary$tab$passed <- !qc.summary$cpg.detectionp.summary$tab$outliers
+qc.summary$cpg.detectionp.summary$tab |>
+	count(passed)|>
+	mutate(perc = 100*(n/nrow(qc.summary$cpg.detectionp.summary$tab))) |>
+	kable()
+
+## ----sex -------------------------------------------------------------
+sites.x <- meffil::meffil.get.x.sites("msa")
+sites.y <- meffil::meffil.get.y.sites("msa")
+make_row <- function(sites, label) {
+  in_bad <- sites %in% qc.summary$bad.cpg$name
+  data.frame(
+    set      = label,
+    n_sites  = length(sites),
+    n_good   = sum(!in_bad),
+    pct_good = round(100 * mean(!in_bad), 2)
+  )
+}
+
+res <- rbind(
+  make_row(sites.x, "sites.x"),
+  make_row(sites.y, "sites.y")
+)
+kable(res)
+
+## ----full.meffil -------------------------------------------------------------
+plot.sex <- function(dat)
+{
+    p1 <- (ggplot(dat, aes(y=1, x=xy.diff)) +
+           geom_jitter(aes(shape=predicted.sex, colour=sex.mismatch), size=3) +
+           scale_colour_manual(values=c("black", "red", "blue")) + ## alphabetic order: FALSE=black, TRUE=red, Unspecified sex=blue
+           labs(shape="Predicted sex", x="XY diff", y="", colour="Incorrect\nprediction") +
+           theme_bw() +
+           theme(axis.ticks.y=element_blank(), axis.text.y=element_blank(), axis.line.y=element_blank()) +
+           geom_vline(xintercept=unique(c(dat$upper, dat$lower)), linetype="dashed", colour="purple"))
+
+    dat$status <- "good"
+    dat$status[which(dat$outliers)] <- "outlier"
+    dat$status[which(as.character(dat$sex.mismatch) == "TRUE")] <- "mismatched"
+    return(p1)
+}
+
+plot.sex(qc.summary$sex.summary$tab)
+
 ## ----sex.quantity -------------------------------------------------------------
 #	xy.diff is the difference between median log x and y signal (methylated + unmethylated)
 #	x.signal <- median(log(mu$M[sites.x] + mu$U[sites.x], 2), na.rm=T)
@@ -71,45 +122,12 @@ ggplot(sex.tab, aes(x = xy.diff,
   theme_bw()
 
 ## ----meffil.sex -------------------------------------------------------------
-plot.sex <- function(dat)
-{
-    p1 <- (ggplot(dat, aes(y=1, x=xy.diff)) +
-           geom_jitter(aes(shape=predicted.sex, colour=sex.mismatch), size=3) +
-           scale_colour_manual(values=c("black", "red", "blue")) + ## alphabetic order: FALSE=black, TRUE=red, Unspecified sex=blue
-           labs(shape="Predicted sex", x="XY diff", y="", colour="Incorrect\nprediction") +
-           theme_bw() +
-           theme(axis.ticks.y=element_blank(), axis.text.y=element_blank(), axis.line.y=element_blank()) +
-           geom_vline(xintercept=unique(c(dat$upper, dat$lower)), linetype="dashed", colour="purple"))
-
-    dat$status <- "good"
-    dat$status[which(dat$outliers)] <- "outlier"
-    dat$status[which(as.character(dat$sex.mismatch) == "TRUE")] <- "mismatched"
-    return(p1)
-}
 
 sex.plots <- lapply(c(0,1), function(i){
 			plot.sex(subset(sex.tab, expected_ng ==i))
 })
 names(sex.plots) <- paste("expected_ng", c(0,1), sep = "_")
 
-## ----sex -------------------------------------------------------------
-sites.x <- meffil::meffil.get.x.sites("msa")
-sites.y <- meffil::meffil.get.y.sites("msa")
-make_row <- function(sites, label) {
-  in_bad <- sites %in% qc.summary$bad.cpg$name
-  data.frame(
-    set      = label,
-    n_sites  = length(sites),
-    n_good   = sum(!in_bad),
-    pct_good = round(100 * mean(!in_bad), 2)
-  )
-}
-
-res <- rbind(
-  make_row(sites.x, "sites.x"),
-  make_row(sites.y, "sites.y")
-)
-kable(res)
 
 ## ----hits -------------------------------------------------------------
 hits <- sapply(ret, function(model){model$sum.ret$significant.sites})
@@ -137,10 +155,12 @@ res.volc <- eval.ret("res.volc")
 
 ## ----smoke -------------------------------------------------------------
 res.volc |>
-	filter(model_name == "smoke_current"|model_name == "cg05575921") |>
-	ggplot(aes(x = estimate, y = -log10(p.value))) +
-	geom_point() +
-	facet_wrap(~model_name, ncol = 2)
+  filter(model_name %in% c("smoke_current", "cg05575921")) |>
+  mutate(model_name = factor(model_name,
+                            levels = c("smoke_current", "cg05575921"))) |>
+  ggplot(aes(x = estimate, y = -log10(p.value))) +
+  geom_point() +
+  facet_wrap(~model_name, ncol = 2)
 
 ## ----age1 -------------------------------------------------------------
 res.volc |>
