@@ -32,6 +32,18 @@ read_chunk(file.path(path, sourcecode))
 ```{r load.data, echo = F}
 ```
 
+# Experiment Overview
+
+## Samples 
+
+- N = `r nrow(qc.summary$sample.detectionp.summary$tab)` pleural cfDNA samples run on Illumina Methylation Screening Array
+
+```{r desc}
+```
+
+## DNA quantity
+
+
 # Sex discrimination by DNA quantity
 
 ## Difference in XY signal by DNA quantity

@@ -6,25 +6,67 @@ lapply(packages, require, character.only=T)
 dir <- paths
 eval.save.dir(dir$cache)
 
+file <- list()
+file$samplesheet <- file.path(dir$release, "pleural-screening-samplesheet.csv")
+
 ## ----load.data -------------------------------------------------------------
-#pheno <- eval.ret("pheno") 
+pheno <- eval.ret("pheno") 
 ret <- eval.ret("ret")
 qc.summary <- eval.ret("qc.summary")
 quant <- eval.ret("quant")
+samplesheet <- as.data.frame(data.table::fread(file$samplesheet))
+colnames(samplesheet) <- colnames(samplesheet) |>
+                make.names()|>
+                tolower()
+samplesheet <- samplesheet |> 
+				mutate(slide = as.character(slide))
+
+## ----desc -------------------------------------------------------------
+samplesheet |> 
+	count(source_file, slide) |>
+	kable()
 
 ## ----sex.quantity -------------------------------------------------------------
+#	xy.diff is the difference between median log x and y signal (methylated + unmethylated)
+#	x.signal <- median(log(mu$M[sites.x] + mu$U[sites.x], 2), na.rm=T)
+#	y.signal <- median(log(mu$M[sites.y] + mu$U[sites.y], 2), na.rm=T)
+#	xy.diff <- y.signal-x.signal
+
 sex.tab <- 
 	inner_join(qc.summary$sex.summary$tab, quant, 
 		by = c("sample.name" = "sample_name"))
 
-ggplot(sex.tab, aes(x = xy.diff, fill = factor(expected_ng), colour = factor(expected_ng))) +
+# counts per class
+n_lab <- sex.tab |>
+  count(expected_ng) |>
+  mutate(lab = paste0(expected_ng, " (n = ", n, ")"))
+
+lab_vec <- setNames(n_lab$lab, n_lab$expected_ng)
+
+ggplot(sex.tab, aes(x = xy.diff,
+                    fill   = factor(expected_ng),
+                    colour = factor(expected_ng))) +
   geom_density(alpha = 0.4) +
+  scale_fill_discrete(labels = lab_vec) +
+  scale_colour_discrete(labels = lab_vec) +
   labs(fill = "expected_ng", colour = "expected_ng") +
   theme_bw()
 
 ## ----sex.declared -------------------------------------------------------------
-ggplot(sex.tab, aes(x = xy.diff, fill = factor(declared.sex), colour = factor(declared.sex))) +
+
+# counts per class
+n_lab <- sex.tab |>
+  count(declared.sex) |>
+  mutate(lab = paste0(declared.sex, " (n = ", n, ")"))
+
+lab_vec <- setNames(n_lab$lab, n_lab$declared.sex)
+
+ggplot(sex.tab, aes(x = xy.diff,
+                    fill   = factor(declared.sex),
+                    colour = factor(declared.sex))) +
   geom_density(alpha = 0.4) +
+  scale_fill_discrete(labels = lab_vec) +
+  scale_colour_discrete(labels = lab_vec) +
   labs(fill = "declared.sex", colour = "declared.sex") +
   theme_bw()
 
