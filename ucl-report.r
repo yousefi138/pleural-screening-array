@@ -8,6 +8,7 @@ eval.save.dir(dir$cache)
 
 file <- list()
 file$samplesheet <- file.path(dir$release, "pleural-screening-samplesheet.csv")
+file$joehanes <- file.path(dir$data, "joehanes2016-st2-bonf.csv")
 
 ## ----load.data -------------------------------------------------------------
 pheno <- eval.ret("pheno") 
@@ -20,6 +21,8 @@ colnames(samplesheet) <- colnames(samplesheet) |>
                 tolower()
 samplesheet <- samplesheet |> 
 				mutate(slide = as.character(slide))
+
+smoke <- as.data.frame(data.table::fread(file$joehanes))
 
 ## ----desc -------------------------------------------------------------
 samplesheet |> 
@@ -145,11 +148,13 @@ hit.count |>
 eval.save({
 	res.volc <- do.call(rbind, 
 		mapply(function(name, model) {
-			df <- model$ret$table
+			df <- model$ret$table |>
+				tibble::rownames_to_column(var="probe.id")
 			df$model_name <- name
 			df
 		}, names(ret), ret, SIMPLIFY=FALSE)
-	)
+	) |>
+	mutate(smoke = probe.id %in% smoke$probe.id) # add joehanes annot
 }, "res.volc", redo=F)
 res.volc <- eval.ret("res.volc")
 
@@ -157,10 +162,12 @@ res.volc <- eval.ret("res.volc")
 res.volc |>
   filter(model_name %in% c("smoke_current", "cg05575921")) |>
   mutate(model_name = factor(model_name,
-                            levels = c("smoke_current", "cg05575921"))) |>
-  ggplot(aes(x = estimate, y = -log10(p.value))) +
+                             levels = c("smoke_current", "cg05575921"))) |>
+  arrange(smoke) |>
+  ggplot(aes(x = estimate, y = -log10(p.value), color = smoke)) +
   geom_point() +
-  facet_wrap(~model_name, ncol = 2)
+  facet_wrap(~model_name, ncol = 2)+ 
+  labs(color = "Joehanes et al (2016) smoking sites")
 
 ## ----age1 -------------------------------------------------------------
 res.volc |>
@@ -176,3 +183,7 @@ res.volc |>
 	geom_point() +
 	facet_wrap(~model_name, ncol = 2)
 
+## ---- -------------------------------------------------------------
+#res.volc |> 
+#	filter(model_name == "smoke_current") |> 
+#	count(smoke)

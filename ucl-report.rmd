@@ -156,6 +156,8 @@ Number of Bonferroni (p < 2.12e−07) significant EWAS hits for reported and DNA
 
 ## Volcano plots: smoking
 
+`r sum(subset(res.volc, model_name == "smoke_current")$smoke)` of `r nrow(smoke)` hits from the largest smoking EWAS meta-analysis (Joehanes, et al. 2016. PMID: 27651444) are available and shown in blue
+
 ```{r volcano, results=F}
 ```
 ```{r smoke}
